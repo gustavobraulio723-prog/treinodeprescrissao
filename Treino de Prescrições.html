@@ -1,0 +1,799 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Treino de Prescrições</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Conceito: uma bancada de estudo. A receita é o objeto central (papel pautado, caneta azul, tinta mono); ficha de estudo ao lado. */
+:root{
+  --bg:#EDF1F4; --surface:#FFFFFF; --paper:#FBFCFD; --ink:#142238; --muted:#566679; --line:#D3DCE4;
+  --accent:#2446C8; --accent-ink:#FFFFFF; --accent-soft:#E2E8FB;
+  --ok:#17794A; --ok-soft:#DCF2E6; --bad:#B42318; --bad-soft:#FBE3E0; --warn:#8A5A00; --warn-soft:#FAEED1;
+  --shadow:0 1px 2px rgba(20,34,56,.06),0 10px 28px rgba(20,34,56,.07);
+  --f-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1622; --surface:#152233; --paper:#111C2B; --ink:#E7EDF5; --muted:#9AA9BC; --line:#27374B;
+    --accent:#8AA4FF; --accent-ink:#0E1622; --accent-soft:#1D2C52;
+    --ok:#5AD196; --ok-soft:#12362A; --bad:#FF8F84; --bad-soft:#3E1D1A; --warn:#F2C26B; --warn-soft:#3A2D10;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1622; --surface:#152233; --paper:#111C2B; --ink:#E7EDF5; --muted:#9AA9BC; --line:#27374B;
+  --accent:#8AA4FF; --accent-ink:#0E1622; --accent-soft:#1D2C52;
+  --ok:#5AD196; --ok-soft:#12362A; --bad:#FF8F84; --bad-soft:#3E1D1A; --warn:#F2C26B; --warn-soft:#3A2D10;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--f-body)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;font:700 1.15rem/1.1 var(--f-display);letter-spacing:-.01em}
+.rx{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:6px;background:var(--accent);color:var(--accent-ink);font:italic 700 1rem var(--f-display)}
+.tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.tabs button{font:600 .95rem var(--f-body);padding:8px 14px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+button:focus-visible,summary:focus-visible,.seg input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+main{padding-block:28px 56px}
+h2{font:700 clamp(1.7rem,4vw,2.3rem)/1.1 var(--f-display);letter-spacing:-.02em;text-wrap:balance}
+.lead{color:var(--muted);max-width:62ch;margin-top:8px}
+.muted{color:var(--muted);font-size:.9rem}
+.eyebrow{font:600 .72rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+.learn-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:start;margin-top:22px}
+.learn-main,.sheet{min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.chip{font:500 .9rem var(--f-body);padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.case-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.count{font:600 .9rem var(--f-body);color:var(--muted)}
+.scenario{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+.scenario p{margin-top:4px}
+
+.pad{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:20px;box-shadow:var(--shadow)}
+.pad-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:3px double var(--line);padding-bottom:10px;margin-bottom:16px}
+.rx-big{font:italic 700 2.3rem/1 var(--f-display);color:var(--accent)}
+.pad-note{font-size:.78rem;color:var(--muted)}
+.pad fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}
+.pad legend{padding:0;margin-bottom:6px;font:600 .72rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0}
+.seg span{display:inline-block;padding:7px 14px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-weight:500;background:var(--surface)}
+.seg input:checked + span{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 9.5rem;gap:18px;margin-bottom:16px}
+.f label{display:block;margin-bottom:2px;font:600 .72rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.f input,.f textarea{display:block;width:100%;font:500 1rem/1.7 var(--f-mono);color:var(--ink);background:transparent;border:0;border-bottom:1.5px dashed var(--line);border-radius:0;padding:5px 2px;outline:none;resize:vertical}
+.f input:focus,.f textarea:focus{border-bottom:1.5px solid var(--accent);box-shadow:0 1.5px 0 0 var(--accent)}
+.f textarea{background-image:linear-gradient(transparent calc(1.7em - 1px),var(--line) 0);background-size:100% 1.7em;background-attachment:local;border-bottom-style:solid;min-height:5.6em}
+.pad input:disabled,.pad textarea:disabled{color:var(--ink);-webkit-text-fill-color:var(--ink);opacity:1}
+.f input::placeholder,.f textarea::placeholder{color:var(--muted);opacity:.7}
+
+.btn{font:600 .95rem var(--f-body);padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.hint{margin-top:14px;padding:10px 14px;border-radius:8px;background:var(--warn-soft);color:var(--warn);font-size:.95rem}
+.fb{margin-top:18px}
+.fb h3{font:700 1.15rem var(--f-display)}
+.fb h3.perfect{color:var(--ok)}
+.checks{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.checks li{display:flex;gap:10px;align-items:baseline;padding:7px 10px;border-radius:7px;font-size:.95rem}
+.checks li.ok{background:var(--ok-soft);color:var(--ok)}
+.checks li.bad{background:var(--bad-soft);color:var(--bad)}
+.checks .mk{font-weight:700;width:1em;flex:none}
+.checks b{font-weight:600}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cap{margin:18px 0 6px}
+.rx-model{font:400 .95rem/1.6 var(--f-mono);border:1px dashed var(--line);border-radius:6px;padding:12px 14px;background:var(--paper);overflow-wrap:anywhere}
+.rx-model .usol{font-weight:500;color:var(--accent)}
+.rx-model .l{display:flex;gap:8px;align-items:baseline}
+.rx-model .m{min-width:0}
+.rx-model .q{white-space:nowrap}
+.leader{flex:1;min-width:16px;border-bottom:1.5px dotted var(--muted);transform:translateY(-4px)}
+.rx-model .p{margin-top:2px}
+.nota{margin-top:8px;font-size:.85rem;color:var(--muted)}
+
+.sheet h3{font:700 1.25rem var(--f-display);margin-bottom:10px}
+.sheet details{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+.sheet summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.sheet summary::-webkit-details-marker{display:none}
+.sheet summary small{font-weight:400;color:var(--muted);font-size:.8rem}
+.sheet .body{padding:0 16px 14px}
+.drug{display:grid;grid-template-columns:minmax(0,9.5rem) minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:.93rem}
+.drug b{font-weight:600}
+.sheet .sub{margin:12px 0 2px;font:600 .72rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sheet .note{margin-top:8px;font-size:.88rem;color:var(--warn);background:var(--warn-soft);padding:8px 12px;border-radius:8px}
+
+.opt{margin-top:20px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin:18px 0 8px;font-size:.95rem}
+.stats b{font:700 1.1rem var(--f-display)}
+.prog{height:6px;background:var(--line);border-radius:999px;overflow:hidden;margin-bottom:18px}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.big{font:700 clamp(3.4rem,10vw,5rem)/1 var(--f-display);letter-spacing:-.03em;color:var(--accent)}
+.res-head{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap;margin-top:18px}
+.rev{margin-top:20px;display:grid;gap:8px}
+.rev details{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.rev summary{cursor:pointer;padding:10px 14px;display:flex;gap:12px;align-items:baseline;list-style:none}
+.rev summary::-webkit-details-marker{display:none}
+.rev .pts{font:600 .9rem var(--f-mono);min-width:3.6rem}
+.rev .pts.ok{color:var(--ok)} .rev .pts.mid{color:var(--warn)} .rev .pts.bad{color:var(--bad)}
+.rev .in{padding:0 14px 14px}
+.single{max-width:780px}
+.caso{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px 24px;box-shadow:var(--shadow);margin-bottom:18px}
+.caso .amb{font:600 .8rem var(--f-body);color:var(--accent)}
+.caso h3{font:700 clamp(1.4rem,3.5vw,1.8rem)/1.2 var(--f-display);letter-spacing:-.01em;margin:6px 0 18px;text-wrap:balance}
+.caso section{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.caso h4{margin:0 0 4px;font:600 1rem var(--f-body)}
+.caso p{color:var(--muted)}
+.f.tall textarea{min-height:15em}
+.item{margin-top:16px}
+.gitem{margin-top:14px}
+.rx-model.pre{white-space:pre-wrap}
+.rx-model.pre + .rx-model.pre{margin-top:8px}
+@media (max-width:860px){.learn-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.row{grid-template-columns:minmax(0,1fr)} .drug{grid-template-columns:minmax(0,1fr);gap:2px} .pad{padding:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top">
+  <div class="wrap bar">
+    <div class="brand"><span class="rx" aria-hidden="true">Rx</span><span>Treino de Prescrições</span></div>
+    <nav class="tabs" role="tablist" aria-label="Modo">
+      <button type="button" role="tab" id="tab-aprender" aria-selected="true" aria-controls="view-aprender" data-tab="aprender">Aprender</button>
+      <button type="button" role="tab" id="tab-casos" aria-selected="false" aria-controls="view-casos" data-tab="casos">Casos clínicos</button>
+      <button type="button" role="tab" id="tab-desafio" aria-selected="false" aria-controls="view-desafio" data-tab="desafio">Desafio</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="view-aprender" role="tabpanel" aria-labelledby="tab-aprender">
+    <h2>Aprender</h2>
+    <p class="lead">Leia o caso, escreva a receita e confira item por item. Use a dica e o modelo quando precisar. Os casos de ferro mudam o peso da criança a cada vez.</p>
+    <div class="learn-grid">
+      <div class="learn-main" id="learnMain"></div>
+      <aside class="sheet" id="sheet" aria-label="Ficha de estudo">
+        <h3>Ficha de estudo</h3>
+
+        <details open>
+          <summary>Fibromialgia <small>Diretriz SBR 2026</small></summary>
+          <div class="body">
+            <div class="drug"><b>Amitriptilina</b><span>25 a 50 mg/dia, dose única à noite.</span></div>
+            <div class="drug"><b>Ciclobenzaprina</b><span>5 a 10 mg/dia, dose única à noite.</span></div>
+            <div class="drug"><b>Duloxetina</b><span>30 a 120 mg/dia. A dose de 60 mg/dia tem o melhor equilíbrio entre eficácia e tolerabilidade.</span></div>
+            <div class="drug"><b>Pregabalina</b><span>300 a 600 mg/dia, divididos em 2 tomadas.</span></div>
+            <p class="note">Não recomendados na rotina: fluoxetina e outros ISRS, tramadol, gabapentina, AINEs e opioides.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Anemias e suplementos</summary>
+          <div class="body">
+            <div class="sub">Anemia ferropriva</div>
+            <div class="drug"><b>Crianças</b><span>3 a 6 mg/kg/dia de ferro elementar, via oral, em jejum, por 3 a 6 meses (até 3 meses após normalizar a hemoglobina).</span></div>
+            <div class="drug"><b>Adultos</b><span>150 a 200 mg/dia de ferro elementar.</span></div>
+            <div class="drug"><b>Solução de sulfato ferroso</b><span>125 mg/mL de sulfato = 25 mg/mL de ferro elementar. 1 mL = 25 gotas. 1 gota = 1 mg de ferro elementar.</span></div>
+            <div class="drug"><b>Ferro sacarose IV</b><span>3 a 6 mg/kg/dose em pediatria ou 200 mg/dose em adultos. Indicado em má absorção, intolerância ou anemia grave.</span></div>
+
+            <div class="sub">Ferro profilático (SBP 2026)</div>
+            <div class="drug"><b>Lactente a termo, aleitamento exclusivo</b><span>10 a 12,5 mg/dia em 2 ciclos de 3 meses (6 a 9 meses e 12 a 15 meses de idade).</span></div>
+            <div class="drug"><b>Prematuro ou baixo peso, de 30 dias a 1 ano</b><span>1500 a 2500 g: 2 mg/kg/dia. 1000 a 1500 g: 3 mg/kg/dia. Abaixo de 1000 g: 4 mg/kg/dia.</span></div>
+
+            <div class="sub">Vitamina B12</div>
+            <div class="drug"><b>Ataque (IM)</b><span>1000 mcg/dia por 7 dias, na deficiência grave com manifestações neurológicas.</span></div>
+            <div class="drug"><b>Semanal (IM)</b><span>1000 mcg/semana por 4 semanas.</span></div>
+            <div class="drug"><b>Mensal (IM)</b><span>1000 mcg/mês, indefinidamente, se a causa não for corrigível (anemia perniciosa, gastrectomia).</span></div>
+            <div class="drug"><b>Oral</b><span>1000 a 2000 mcg/dia, na deficiência leve a moderada sem manifestações neurológicas.</span></div>
+
+            <div class="sub">Ácido fólico</div>
+            <div class="drug"><b>Tratamento</b><span>1 a 5 mg/dia por via oral, por 3 a 4 meses.</span></div>
+            <div class="drug"><b>Prevenção na gestação</b><span>400 a 800 mcg/dia, começando pelo menos 1 mês antes da concepção e até 12 semanas de gestação. Alto risco: 5 mg/dia.</span></div>
+
+            <div class="sub">Vitamina D (pediatria)</div>
+            <div class="drug"><b>Menores de 1 ano</b><span>400 UI/dia de colecalciferol.</span></div>
+            <div class="drug"><b>1 a 18 anos</b><span>600 UI/dia. Grupos de risco: 1200 a 1800 UI/dia.</span></div>
+          </div>
+        </details>
+
+        <details>
+          <summary>Antibióticos em feridas infectadas</summary>
+          <div class="body">
+            <div class="sub">Infecção leve</div>
+            <div class="drug"><b>Cefalexina</b><span>500 mg VO de 6/6h.</span></div>
+            <div class="drug"><b>Amoxicilina + clavulanato</b><span>875/125 mg VO de 12/12h.</span></div>
+            <div class="sub">Risco para MRSA</div>
+            <div class="drug"><b>Sulfametoxazol + trimetoprima</b><span>800/160 mg VO de 12/12h.</span></div>
+            <div class="drug"><b>Clindamicina</b><span>300 a 450 mg VO de 6/6h a 8/8h.</span></div>
+            <div class="drug"><b>Doxiciclina</b><span>100 mg VO de 12/12h.</span></div>
+            <div class="drug"><b>Linezolida</b><span>600 mg VO de 12/12h.</span></div>
+            <div class="sub">Infecção moderada</div>
+            <div class="drug"><b>Amoxicilina + clavulanato</b><span>875/125 mg VO de 12/12h.</span></div>
+            <div class="drug"><b>Ceftriaxona + metronidazol</b><span>Ceftriaxona 1 a 2 g IV 1x/dia + metronidazol 500 mg VO/IV de 8/8h.</span></div>
+            <div class="drug"><b>Clindamicina</b><span>600 mg IV de 8/8h.</span></div>
+            <div class="sub">Infecção grave</div>
+            <div class="drug"><b>Piperacilina + tazobactam</b><span>4,5 g IV de 6/6h.</span></div>
+            <div class="drug"><b>Cefepime + metronidazol</b><span>Cefepime 2 g IV de 8/8h + metronidazol 500 mg IV de 8/8h.</span></div>
+            <div class="drug"><b>Meropenem</b><span>1 g IV de 8/8h.</span></div>
+            <div class="drug"><b>Imipenem + cilastatina</b><span>500 mg IV de 6/6h.</span></div>
+          </div>
+        </details>
+        <p class="muted">Material de estudo montado a partir do seu documento. Confira bula e diretriz vigente antes de prescrever de verdade.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="view-casos" role="tabpanel" aria-labelledby="tab-casos" hidden>
+    <h2>Casos clínicos</h2>
+    <p class="lead">Leia o caso e escreva a prescrição inteira, como na prática. Numere os itens (1., 2.) ou separe-os com uma linha em branco. A correção confere cada medicamento, dose, via e frequência.</p>
+    <div class="single" id="casosMain" style="margin-top:22px"></div>
+  </section>
+
+  <section id="view-desafio" role="tabpanel" aria-labelledby="tab-desafio" hidden>
+    <div id="desafio"></div>
+  </section>
+</main>
+
+<script id="logic">
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+const USO = { oral: 'Uso Oral', im: 'Uso Intramuscular' };
+const TEMAS = { fibro: 'Fibromialgia', anemia: 'Anemias e suplementos', atb: 'Antibióticos em feridas' };
+const RE = {
+  oral: /via oral|\bvo\b/,
+  im: /intramuscular|\bim\b/,
+  q12: /\b12\s*(\/|em)\s*12|a cada 12\s*h|cada 12 horas/,
+  q8: /\b8\s*(\/|em)\s*8|a cada 8\s*h|cada 8 horas/,
+  q6: /\b6\s*(\/|em)\s*6|a cada 6\s*h|cada 6 horas/,
+  d1: /\b(1|uma)\s*vez\s*(ao|por|no|\/)\s*dia|\b1\s*x\s*(ao|por|\/|no)?\s*dia|diariamente|a cada 24\s*h|24\s*(\/|em)\s*24/,
+  mes: /\b(1|uma)\s*vez\s*(ao|por|no|\/)\s*mes|\b1\s*x\s*(ao|por|\/|no)?\s*mes|mensal|a cada mes|todo mes/,
+  noite: /noite|deitar/
+};
+const OR = (...r) => new RegExp(r.map(x => x.source).join('|'));
+const VIA = ['pos', 'Via', 'Via oral', RE.oral];
+const CX1 = ['qtd', 'Quantidade', '1 caixa', /\b1\s*caixa/];
+const TAB1 = ['pos', 'Dose', '1 comprimido', /\b1\s*comprimido/];
+const CAP1 = ['pos', 'Dose', '1 cápsula', /\b1\s*capsula/];
+const F12 = ['pos', 'Frequência', 'De 12 em 12 horas', RE.q12];
+const DOC = 'Modelo do documento';
+const DER = 'Montado a partir da posologia do documento';
+const NOTA_DER = 'O documento traz a posologia deste fármaco, mas não um modelo de receita pronto. Esta receita foi montada no mesmo formato dos demais, sem duração definida.';
+
+function ferroGen() {
+  const pesos = [5, 7, 8, 9, 10, 12, 14, 15];
+  const kg = pesos[Math.floor(Math.random() * pesos.length)];
+  const n = kg * 3;
+  return {
+    learn: `Criança de ${kg} kg com anemia ferropriva. Dose de 3 mg/kg/dia de ferro elementar (faixa de 3 a 6 mg/kg/dia), em solução oral de sulfato ferroso, 1 vez ao dia.`,
+    hard: `Criança de ${kg} kg com anemia ferropriva. Prescreva sulfato ferroso em gotas (25 mg/mL de ferro elementar), na dose de 3 mg/kg/dia.`,
+    dica: 'Dose diária = peso x 3 mg/kg. Como 1 gota equivale a 1 mg de ferro elementar, o número de gotas é igual ao número de mg. Dê em jejum.',
+    med: 'Sulfato Ferroso solução gotas (25 mg/mL de ferro elementar)',
+    qtd: '1 frasco',
+    pos: `Tomar ${n} gotas por via oral, 1 vez ao dia, em jejum (ou 1 hora antes do almoço)`,
+    checks: [
+      ['med', 'Medicamento', 'Sulfato ferroso', /sulfato ferroso/],
+      ['med', 'Concentração', '25 mg/mL de ferro elementar', /\b(25|125)\s*mg/],
+      ['qtd', 'Quantidade', '1 frasco', /\b1\s*frasco/],
+      ['pos', 'Dose', `${n} gotas`, new RegExp('\\b' + n + '\\s*gotas')],
+      VIA,
+      ['pos', 'Frequência', '1 vez ao dia', RE.d1],
+      ['pos', 'Jejum', 'Em jejum (ou 1 hora antes do almoço)', /jejum|1 hora antes do almoco|uma hora antes/]
+    ]
+  };
+}
+
+const CASES = [
+  { id: 'amitriptilina', tema: 'fibro', nome: 'Amitriptilina', fonte: DOC + ' · Diretriz SBR 2026', uso: 'oral',
+    learn: 'Adulto com fibromialgia. Prescreva amitriptilina 25 mg em dose única à noite (faixa de 25 a 50 mg/dia).',
+    hard: 'Adulto com fibromialgia (Diretriz SBR 2026). Prescreva amitriptilina, comprimidos de 25 mg.',
+    dica: 'Dose única, tomada à noite, antes de deitar.',
+    med: 'Amitriptilina 25 mg', qtd: '1 caixa', pos: 'Tomar 1 comprimido por via oral à noite, antes de deitar',
+    checks: [['med', 'Medicamento', 'Amitriptilina', /amitriptilina/], ['med', 'Concentração', '25 mg', /\b25\s*mg/], CX1, TAB1, VIA, ['pos', 'Horário', 'À noite, antes de deitar', RE.noite]] },
+  { id: 'ciclobenzaprina', tema: 'fibro', nome: 'Ciclobenzaprina', fonte: DOC + ' · Diretriz SBR 2026', uso: 'oral',
+    learn: 'Adulto com fibromialgia. Prescreva ciclobenzaprina 5 mg em dose única à noite (faixa de 5 a 10 mg/dia).',
+    hard: 'Adulto com fibromialgia (Diretriz SBR 2026). Prescreva ciclobenzaprina, comprimidos de 5 mg.',
+    dica: 'Mesmo esquema da amitriptilina: dose única à noite.',
+    med: 'Ciclobenzaprina 5 mg', qtd: '1 caixa', pos: 'Tomar 1 comprimido por via oral à noite, antes de deitar',
+    checks: [['med', 'Medicamento', 'Ciclobenzaprina', /ciclobenzaprina/], ['med', 'Concentração', '5 mg', /\b5\s*mg/], CX1, TAB1, VIA, ['pos', 'Horário', 'À noite, antes de deitar', RE.noite]] },
+  { id: 'duloxetina', tema: 'fibro', nome: 'Duloxetina', fonte: DOC + ' · Diretriz SBR 2026', uso: 'oral',
+    learn: 'Adulto com fibromialgia. Prescreva duloxetina 60 mg, 1 vez ao dia (faixa de 30 a 120 mg/dia; 60 mg tem o melhor equilíbrio entre eficácia e tolerabilidade).',
+    hard: 'Adulto com fibromialgia (Diretriz SBR 2026). Prescreva duloxetina, cápsulas de 60 mg.',
+    dica: 'A apresentação é em cápsula. Uma tomada por dia.',
+    med: 'Duloxetina 60 mg', qtd: '1 caixa', pos: 'Tomar 1 cápsula por via oral, 1 vez ao dia',
+    checks: [['med', 'Medicamento', 'Duloxetina', /duloxetina/], ['med', 'Concentração', '60 mg', /\b60\s*mg/], CX1, CAP1, VIA, ['pos', 'Frequência', '1 vez ao dia', RE.d1]] },
+  { id: 'pregabalina', tema: 'fibro', nome: 'Pregabalina', fonte: DOC + ' · Diretriz SBR 2026', uso: 'oral',
+    learn: 'Adulto com fibromialgia. Prescreva pregabalina 150 mg, dose total de 300 mg/dia dividida em 2 tomadas (faixa de 300 a 600 mg/dia).',
+    hard: 'Adulto com fibromialgia (Diretriz SBR 2026). Prescreva pregabalina, cápsulas de 150 mg, dose total de 300 mg/dia.',
+    dica: 'Duas tomadas por dia, em intervalos iguais.',
+    med: 'Pregabalina 150 mg', qtd: '1 caixa', pos: 'Tomar 1 cápsula por via oral de 12 em 12 horas',
+    checks: [['med', 'Medicamento', 'Pregabalina', /pregabalina/], ['med', 'Concentração', '150 mg', /\b150\s*mg/], CX1, CAP1, VIA, F12] },
+  { id: 'ferro', tema: 'anemia', nome: 'Sulfato ferroso em gotas', fonte: DOC + ' · exemplo pediátrico', uso: 'oral', gen: ferroGen },
+  { id: 'b12', tema: 'anemia', nome: 'Vitamina B12 intramuscular', fonte: DOC + ' · manutenção mensal', uso: 'im',
+    learn: 'Paciente com anemia perniciosa (causa não corrigível) em fase de manutenção. Prescreva cianocobalamina 1000 mcg por via intramuscular, uma aplicação por mês.',
+    hard: 'Paciente com anemia perniciosa (causa não corrigível) em fase de manutenção. Prescreva vitamina B12 injetável, ampolas de 1000 mcg/mL.',
+    dica: 'Quando a causa não é corrigível, a manutenção é mensal e sem data para parar.',
+    med: 'Cianocobalamina (ou Hidroxocobalamina) 1000 mcg/mL ampola', qtd: '1 ampola', pos: 'Aplicar 1 ampola (1000 mcg) por via intramuscular, 1 vez ao mês',
+    checks: [['med', 'Medicamento', 'Cianocobalamina ou hidroxocobalamina', /cianocobalamina|hidroxocobalamina/], ['med', 'Concentração', '1000 mcg/mL', /1\.?000\s*mcg/], ['qtd', 'Quantidade', '1 ampola', /\b1\s*ampola/], ['pos', 'Dose', '1 ampola (1000 mcg)', /\b1\s*ampola|1\.?000\s*mcg/], ['pos', 'Via', 'Intramuscular', RE.im], ['pos', 'Frequência', '1 vez ao mês', RE.mes]] },
+  { id: 'folico', tema: 'anemia', nome: 'Ácido fólico', fonte: DOC + ' · tratamento', uso: 'oral',
+    learn: 'Adulto com deficiência de ácido fólico. Prescreva 5 mg, 1 vez ao dia, por 3 a 4 meses (tratamento: 1 a 5 mg/dia).',
+    hard: 'Adulto com deficiência de ácido fólico. Prescreva o tratamento com comprimidos de 5 mg.',
+    dica: 'O tratamento tem duração definida, entre 3 e 4 meses.',
+    med: 'Ácido Fólico 5 mg', qtd: '1 caixa', pos: 'Tomar 1 comprimido por via oral, 1 vez ao dia, por 3 a 4 meses',
+    checks: [['med', 'Medicamento', 'Ácido fólico', /acido folico/], ['med', 'Concentração', '5 mg', /\b5\s*mg/], CX1, TAB1, VIA, ['pos', 'Frequência', '1 vez ao dia', RE.d1], ['pos', 'Duração', '3 a 4 meses', /3\s*(a|-|ate|ou|e)\s*4\s*meses/]] },
+  { id: 'cefalexina', tema: 'atb', nome: 'Cefalexina', fonte: DOC + ' · infecção leve', uso: 'oral',
+    learn: 'Ferida com infecção leve (celulite leve). Prescreva cefalexina 500 mg de 6 em 6 horas por 7 a 10 dias.',
+    hard: 'Ferida com infecção leve, sem risco para MRSA. Prescreva cefalexina, comprimidos de 500 mg.',
+    dica: 'Quatro tomadas por dia, durante 7 a 10 dias.',
+    med: 'Cefalexina 500 mg', qtd: '1 caixa', pos: 'Tomar 1 comprimido por via oral de 6 em 6 horas por 7 a 10 dias',
+    checks: [['med', 'Medicamento', 'Cefalexina', /cefalexina/], ['med', 'Concentração', '500 mg', /\b500\s*mg/], CX1, TAB1, VIA, ['pos', 'Frequência', 'De 6 em 6 horas', RE.q6], ['pos', 'Duração', '7 a 10 dias', /7\s*(a|-|ate|ou|e)\s*10\s*dias/]] },
+  { id: 'amoxclav', tema: 'atb', nome: 'Amoxicilina + clavulanato', fonte: DER, nota: NOTA_DER, uso: 'oral',
+    learn: 'Ferida com infecção leve. Alternativa à cefalexina: amoxicilina + clavulanato 875/125 mg, de 12 em 12 horas.',
+    hard: 'Ferida com infecção leve. Prescreva amoxicilina + clavulanato na apresentação de 875/125 mg.',
+    dica: 'Duas tomadas por dia.',
+    med: 'Amoxicilina + Clavulanato 875/125 mg', qtd: '1 caixa', pos: 'Tomar 1 comprimido por via oral de 12 em 12 horas',
+    checks: [['med', 'Medicamento', 'Amoxicilina', /amoxicilina/], ['med', 'Associação', 'Clavulanato', /clavulan/], ['med', 'Concentração', '875/125 mg', /875/], CX1, TAB1, VIA, F12] },
+  { id: 'smxtmp', tema: 'atb', nome: 'Sulfametoxazol + trimetoprima', fonte: DER, nota: NOTA_DER, uso: 'oral',
+    learn: 'Ferida infectada com risco para MRSA. Prescreva sulfametoxazol + trimetoprima 800/160 mg, de 12 em 12 horas.',
+    hard: 'Ferida infectada com risco para MRSA. Prescreva sulfametoxazol + trimetoprima, 800/160 mg.',
+    dica: 'Duas tomadas por dia.',
+    med: 'Sulfametoxazol + Trimetoprima 800/160 mg', qtd: '1 caixa', pos: 'Tomar 1 comprimido por via oral de 12 em 12 horas',
+    checks: [['med', 'Medicamento', 'Sulfametoxazol', /sulfametoxazol/], ['med', 'Associação', 'Trimetoprima', /trimetoprim/], ['med', 'Concentração', '800/160 mg', /800.{0,12}160/], CX1, TAB1, VIA, F12] },
+  { id: 'doxiciclina', tema: 'atb', nome: 'Doxiciclina', fonte: DER, nota: NOTA_DER, uso: 'oral',
+    learn: 'Ferida infectada com risco para MRSA. Prescreva doxiciclina 100 mg, de 12 em 12 horas.',
+    hard: 'Ferida infectada com risco para MRSA. Prescreva doxiciclina, 100 mg.',
+    dica: 'Duas tomadas por dia.',
+    med: 'Doxiciclina 100 mg', qtd: '1 caixa', pos: 'Tomar 1 comprimido por via oral de 12 em 12 horas',
+    checks: [['med', 'Medicamento', 'Doxiciclina', /doxiciclina/], ['med', 'Concentração', '100 mg', /\b100\s*mg/], CX1, TAB1, VIA, F12] },
+  { id: 'clindamicina', tema: 'atb', nome: 'Clindamicina oral', fonte: DER, nota: NOTA_DER + ' A forma farmacêutica não consta no documento.', uso: 'oral',
+    learn: 'Ferida infectada com risco para MRSA. Prescreva clindamicina 300 mg por via oral (intervalo de 6/6h a 8/8h conforme a posologia).',
+    hard: 'Ferida infectada com risco para MRSA. Prescreva clindamicina oral, 300 mg.',
+    dica: 'A faixa é de 300 a 450 mg, e o intervalo pode ser de 6 em 6 ou de 8 em 8 horas.',
+    med: 'Clindamicina 300 mg', qtd: '1 caixa', pos: 'Tomar 1 cápsula por via oral de 6 em 6 horas',
+    checks: [['med', 'Medicamento', 'Clindamicina', /clindamicina/], ['med', 'Concentração', '300 mg (faixa de 300 a 450 mg)', /\b(300|450)\s*mg/], CX1, ['pos', 'Dose', '1 cápsula', /\b1\s*(capsula|comprimido)/], VIA, ['pos', 'Frequência', 'De 6 em 6 ou de 8 em 8 horas', OR(RE.q6, RE.q8)]] },
+  { id: 'linezolida', tema: 'atb', nome: 'Linezolida', fonte: DER, nota: NOTA_DER, uso: 'oral',
+    learn: 'Ferida infectada com risco para MRSA. Prescreva linezolida 600 mg, de 12 em 12 horas.',
+    hard: 'Ferida infectada com risco para MRSA. Prescreva linezolida, 600 mg.',
+    dica: 'Duas tomadas por dia.',
+    med: 'Linezolida 600 mg', qtd: '1 caixa', pos: 'Tomar 1 comprimido por via oral de 12 em 12 horas',
+    checks: [['med', 'Medicamento', 'Linezolida', /linezolida/], ['med', 'Concentração', '600 mg', /\b600\s*mg/], CX1, TAB1, VIA, F12] }
+];
+
+function mat(c) { return c.gen ? Object.assign({}, c, c.gen()) : c; }
+
+function grade(c, v) {
+  const rows = [{ g: 'Tipo de uso', e: USO[c.uso], ok: v.uso === c.uso }];
+  c.checks.forEach(([f, g, e, re]) => rows.push({ g, e, ok: re.test(norm(v[f])) }));
+  const okN = rows.filter(r => r.ok).length;
+  return { rows, okN, total: rows.length, frac: okN / rows.length, perfect: okN === rows.length };
+}
+
+/* ---------- Casos clínicos ---------- */
+const IVRE = /\biv\b|\bev\b|endovenos|intravenos/;
+const TAB = /\b1\s*(comprimido|cp|cpr)\b/;
+const CAPS = /\b1\s*(capsula|cap)\b/;
+const QCX = ['Quantidade', '1 caixa', /\b1\s*caixa/];
+const OV = ['Via', 'Via oral', RE.oral];
+const FDOC = 'Gabarito baseado no documento que você enviou.';
+const FDER = 'Gabarito montado a partir da posologia do documento.';
+const NDER = 'O documento traz a posologia, mas não uma receita pronta para este caso. O gabarito segue o mesmo formato dos demais.';
+
+function casoFerro() {
+  const pesos = [8, 10, 12, 14, 15, 18];
+  const kg = pesos[Math.floor(Math.random() * pesos.length)];
+  const n = kg * 3;
+  return {
+    historia: `Criança de 3 anos, ${kg} kg, com palidez, irritabilidade e baixo ganho de peso. Dieta pobre em ferro. Hemograma com hemoglobina de 8,5 g/dL, microcitose e hipocromia; ferritina baixa.`,
+    sinais: 'Afebril, FC 118 bpm, FR 24 irpm. Palidez cutâneo-mucosa evidente, sem organomegalias.',
+    desafio: 'Prescreva o tratamento da anemia ferropriva com sulfato ferroso em solução de gotas (25 mg/mL de ferro elementar), na dose de 3 mg/kg/dia.',
+    raciocinio: `${kg} kg × 3 mg/kg = ${n} mg de ferro elementar por dia. Como 1 gota equivale a 1 mg, são ${n} gotas. O tratamento dura de 3 a 6 meses (até 3 meses depois de normalizar a hemoglobina).`,
+    itens: [{ label: 'Ferro oral', variantes: [{ nome: 'Sulfato ferroso em gotas', re: /sulfato ferroso/, checks: [
+      ['Concentração', '25 mg/mL de ferro elementar', /\b(25|125)\s*mg/],
+      ['Quantidade', '1 frasco', /\b1\s*frasco/],
+      ['Dose', `${n} gotas`, new RegExp('\\b' + n + '\\s*gotas')],
+      OV,
+      ['Frequência', '1 vez ao dia', RE.d1],
+      ['Jejum', 'Em jejum (ou 1 hora antes do almoço)', /jejum|1 hora antes do almoco|uma hora antes/]
+    ], modelo: `Uso Oral\n1. Sulfato Ferroso solução gotas (25 mg/mL de ferro elementar) ---- 1 frasco\n   Tomar ${n} gotas por via oral, 1 vez ao dia, em jejum (ou 1 hora antes do almoço)` }] }]
+  };
+}
+
+const CASOS = [
+  { id: 'fibro', amb: ['Ambulatório'], titulo: 'Fibromialgia', fonte: FDOC + ' Diretriz SBR 2026.',
+    historia: 'Mulher, 42 anos, com dor musculoesquelética difusa há mais de 1 ano, fadiga, sono não reparador e dificuldade de concentração. Exames laboratoriais sem alterações. Diagnóstico de fibromialgia estabelecido.',
+    sinais: 'PA 120/80 mmHg, FC 74 bpm. Múltiplos pontos dolorosos à palpação, sem sinais inflamatórios articulares.',
+    desafio: 'Prescreva um fármaco para dor e sono em dose única à noite, conforme a diretriz.',
+    dica: 'Há duas opções em dose única à noite. Veja Fibromialgia na ficha de estudo, na aba Aprender.',
+    raciocinio: 'Amitriptilina (25 a 50 mg/dia) e ciclobenzaprina (5 a 10 mg/dia) são as opções em dose única à noite. Duloxetina e pregabalina também são indicadas, mas não se encaixam em dose única noturna.',
+    evitar: { re: /fluoxetina|sertralina|paroxetina|citalopram|escitalopram|tramadol|gabapentina|ibuprofeno|diclofenaco|naproxeno|morfina|codeina|oxicodona|opioide/, msg: 'A diretriz SBR 2026 não recomenda ISRS, tramadol, gabapentina, AINEs nem opioides na rotina da fibromialgia.' },
+    itens: [{ label: 'Fármaco de primeira linha', variantes: [
+      { nome: 'Amitriptilina 25 mg', re: /amitriptilina/, checks: [['Concentração', '25 mg', /\b25\s*mg/], QCX, ['Dose', '1 comprimido', TAB], OV, ['Horário', 'À noite, antes de deitar', RE.noite]],
+        modelo: 'Uso Oral\n1. Amitriptilina 25 mg ------------------ 1 caixa\n   Tomar 1 comprimido por via oral à noite, antes de deitar' },
+      { nome: 'Ciclobenzaprina 5 mg', re: /ciclobenzaprina/, checks: [['Concentração', '5 mg', /\b5\s*mg/], QCX, ['Dose', '1 comprimido', TAB], OV, ['Horário', 'À noite, antes de deitar', RE.noite]],
+        modelo: 'Uso Oral\n1. Ciclobenzaprina 5 mg ------------------ 1 caixa\n   Tomar 1 comprimido por via oral à noite, antes de deitar' }
+    ] }] },
+  { id: 'ferro', amb: ['Ambulatório'], titulo: 'Anemia ferropriva na infância', fonte: FDOC + ' Exemplo pediátrico.',
+    dica: 'Dose diária = peso × 3 mg/kg. Como 1 gota equivale a 1 mg de ferro elementar, o número de gotas é igual ao número de mg.',
+    gen: casoFerro },
+  { id: 'b12', amb: ['Ambulatório'], titulo: 'Anemia perniciosa com sintomas neurológicos', fonte: FDER, nota: NDER,
+    historia: 'Homem, 68 anos, com fadiga, formigamento nos pés e língua dolorida. Hemograma com Hb 8,9 g/dL e VCM 112 fL. Vitamina B12 sérica muito baixa e anticorpo anti-fator intrínseco positivo (anemia perniciosa).',
+    sinais: 'PA 118/74 mmHg, FC 96 bpm. Palidez, glossite e diminuição da sensibilidade vibratória nos membros inferiores.',
+    desafio: 'Deficiência grave com manifestações neurológicas. Prescreva a fase de ataque da reposição de vitamina B12.',
+    dica: 'Na fase de ataque é 1 aplicação por dia durante 7 dias. Calcule a quantidade de ampolas.',
+    raciocinio: 'Depois do ataque vêm 1000 mcg IM por semana durante 4 semanas e, como a causa não é corrigível, 1000 mcg IM por mês, indefinidamente.',
+    itens: [{ label: 'Reposição de B12', variantes: [{ nome: 'Cianocobalamina ou hidroxocobalamina', re: /cianocobalamina|hidroxocobalamina/, checks: [
+      ['Concentração', '1000 mcg/mL', /1\.?000\s*mcg/],
+      ['Quantidade', '7 ampolas', /\b7\s*ampolas?/],
+      ['Dose', '1 ampola (1000 mcg)', /\b1\s*ampola/],
+      ['Via', 'Intramuscular', RE.im],
+      ['Frequência', '1 vez ao dia', RE.d1],
+      ['Duração', '7 dias', /\b7\s*dias/]
+    ], modelo: 'Uso Intramuscular\n1. Cianocobalamina (ou Hidroxocobalamina) 1000 mcg/mL ampola ---- 7 ampolas\n   Aplicar 1 ampola (1000 mcg) por via intramuscular, 1 vez ao dia, por 7 dias' }] }] },
+  { id: 'leve', amb: ['Ambulatório'], titulo: 'Ferida com infecção leve', fonte: FDOC + ' Cefalexina. A amoxicilina + clavulanato segue a posologia do documento.', nota: 'A duração de 7 a 10 dias consta no documento só para a cefalexina.',
+    historia: 'Homem, 35 anos, com ferida na perna após trauma há 3 dias. Eritema de cerca de 3 cm ao redor, dor local e secreção serosa discreta. Sem comorbidades e sem fatores de risco para MRSA.',
+    sinais: 'Afebril. PA 120/80 mmHg, FC 78 bpm. Ferida superficial com pequeno halo eritematoso, sem coleção e sem sinais sistêmicos.',
+    desafio: 'Infecção leve. Prescreva o antibiótico empírico por via oral.',
+    dica: 'O documento traz duas opções orais para infecção leve, com intervalos diferentes.',
+    raciocinio: 'Cefalexina 500 mg de 6/6h ou amoxicilina + clavulanato 875/125 mg de 12/12h.',
+    itens: [{ label: 'Antibiótico oral', variantes: [
+      { nome: 'Cefalexina 500 mg', re: /cefalexina/, checks: [['Concentração', '500 mg', /\b500\s*mg/], QCX, ['Dose', '1 comprimido', TAB], OV, ['Frequência', 'De 6 em 6 horas', RE.q6], ['Duração', '7 a 10 dias', /7\s*(a|-|ate|ou|e)\s*10\s*dias/]],
+        modelo: 'Uso Oral\n1. Cefalexina 500 mg ------------------ 1 caixa\n   Tomar 1 comprimido por via oral de 6 em 6 horas por 7 a 10 dias' },
+      { nome: 'Amoxicilina + clavulanato 875/125 mg', re: /amoxicilina/, checks: [['Associação', 'Clavulanato', /clavulan/], ['Concentração', '875/125 mg', /875/], QCX, ['Dose', '1 comprimido', TAB], OV, ['Frequência', 'De 12 em 12 horas', RE.q12]],
+        modelo: 'Uso Oral\n1. Amoxicilina + Clavulanato 875/125 mg ------------------ 1 caixa\n   Tomar 1 comprimido por via oral de 12 em 12 horas' }
+    ] }] },
+  { id: 'mrsa', amb: ['Ambulatório'], titulo: 'Ferida com risco para MRSA', fonte: FDER, nota: NDER + ' A forma farmacêutica da clindamicina não consta no documento.',
+    historia: 'Mulher, 50 anos, com ferida na coxa há 5 dias e drenagem purulenta. Internação recente e colonização prévia por MRSA em swab nasal.',
+    sinais: 'Afebril. PA 125/80 mmHg, FC 82 bpm. Ferida com secreção purulenta e eritema local, sem sinais sistêmicos.',
+    desafio: 'Infecção com risco para MRSA e bom estado geral. Prescreva um antibiótico por via oral.',
+    dica: 'O documento traz quatro opções orais. Atenção ao intervalo de cada uma.',
+    raciocinio: 'Qualquer uma serve: sulfametoxazol + trimetoprima 800/160 mg 12/12h, clindamicina 300 a 450 mg 6/6h a 8/8h, doxiciclina 100 mg 12/12h ou linezolida 600 mg 12/12h.',
+    itens: [{ label: 'Antibiótico oral para MRSA', variantes: [
+      { nome: 'Sulfametoxazol + trimetoprima 800/160 mg', re: /sulfametoxazol|trimetoprim/, checks: [['Concentração', '800/160 mg', /800.{0,12}160/], QCX, ['Dose', '1 comprimido', TAB], OV, ['Frequência', 'De 12 em 12 horas', RE.q12]],
+        modelo: 'Uso Oral\n1. Sulfametoxazol + Trimetoprima 800/160 mg ------------------ 1 caixa\n   Tomar 1 comprimido por via oral de 12 em 12 horas' },
+      { nome: 'Clindamicina 300 a 450 mg', re: /clindamicina/, checks: [['Concentração', '300 mg (faixa de 300 a 450 mg)', /\b(300|450)\s*mg/], QCX, ['Dose', '1 cápsula', /\b1\s*(capsula|cap|comprimido|cp|cpr)\b/], OV, ['Frequência', 'De 6 em 6 ou de 8 em 8 horas', OR(RE.q6, RE.q8)]],
+        modelo: 'Uso Oral\n1. Clindamicina 300 mg ------------------ 1 caixa\n   Tomar 1 cápsula por via oral de 6 em 6 horas' },
+      { nome: 'Doxiciclina 100 mg', re: /doxiciclina/, checks: [['Concentração', '100 mg', /\b100\s*mg/], QCX, ['Dose', '1 comprimido', TAB], OV, ['Frequência', 'De 12 em 12 horas', RE.q12]],
+        modelo: 'Uso Oral\n1. Doxiciclina 100 mg ------------------ 1 caixa\n   Tomar 1 comprimido por via oral de 12 em 12 horas' },
+      { nome: 'Linezolida 600 mg', re: /linezolida/, checks: [['Concentração', '600 mg', /\b600\s*mg/], QCX, ['Dose', '1 comprimido', TAB], OV, ['Frequência', 'De 12 em 12 horas', RE.q12]],
+        modelo: 'Uso Oral\n1. Linezolida 600 mg ------------------ 1 caixa\n   Tomar 1 comprimido por via oral de 12 em 12 horas' }
+    ] }] },
+  { id: 'moderada', amb: ['Enfermaria'], titulo: 'Ferida com infecção moderada', fonte: FDER, nota: NDER,
+    historia: 'Homem, 62 anos, diabético, com ferida infectada na perna há 6 dias. Celulite extensa, edema importante e dor. Internado para antibiótico endovenoso.',
+    sinais: 'T 37,8 °C, PA 130/80 mmHg, FC 92 bpm, FR 18 irpm, sem sinais de sepse. Eritema com mais de 10 cm de extensão e secreção na ferida.',
+    desafio: 'Infecção moderada com comorbidade. Prescreva o esquema endovenoso de ceftriaxona associada a metronidazol.',
+    dica: 'Ceftriaxona de 1 a 2 g 1 vez ao dia. Metronidazol 500 mg de 8 em 8 horas, por via oral ou IV.',
+    raciocinio: 'Ceftriaxona 1 a 2 g IV 1x/dia + metronidazol 500 mg VO/IV de 8/8h.',
+    itens: [
+      { label: 'Ceftriaxona', variantes: [{ nome: 'Ceftriaxona 1 a 2 g', re: /ceftriaxona/, checks: [['Dose', '1 a 2 g', /\b(1|2)\s*(g|gr|grama|gramas)\b/], ['Via', 'Endovenosa (IV)', IVRE], ['Frequência', '1 vez ao dia', RE.d1]],
+        modelo: 'Uso Endovenoso\n1. Ceftriaxona 1 g\n   Administrar 1 g por via IV, 1 vez ao dia' }] },
+      { label: 'Metronidazol', variantes: [{ nome: 'Metronidazol 500 mg', re: /metronidazol/, checks: [['Dose', '500 mg', /\b500\s*mg/], ['Via', 'Via oral ou IV', OR(RE.oral, IVRE)], ['Frequência', 'De 8 em 8 horas', RE.q8]],
+        modelo: 'Uso Endovenoso\n2. Metronidazol 500 mg\n   Administrar 500 mg por via IV de 8 em 8 horas' }] }
+    ] },
+  { id: 'grave', amb: ['Enfermaria'], titulo: 'Pé diabético com sepse', fonte: FDER, nota: NDER,
+    historia: 'Homem, 70 anos, diabético, com ferida profunda no pé, necrose e secreção fétida há 10 dias. Confusão leve e piora do estado geral. Internado.',
+    sinais: 'T 38,9 °C, PA 95/60 mmHg, FC 118 bpm, FR 24 irpm. Pé com necrose e celulite extensa, sinais de sepse.',
+    desafio: 'Infecção grave. Prescreva um antibiótico endovenoso em monoterapia.',
+    dica: 'Há três opções em monoterapia. Cada uma tem um intervalo diferente, de 6 em 6 ou de 8 em 8 horas.',
+    raciocinio: 'Piperacilina + tazobactam 4,5 g 6/6h, meropenem 1 g 8/8h ou imipenem + cilastatina 500 mg 6/6h. O esquema com dois fármacos (cefepime 2 g 8/8h + metronidazol 500 mg 8/8h) também consta no documento.',
+    itens: [{ label: 'Antibiótico endovenoso', variantes: [
+      { nome: 'Piperacilina + tazobactam 4,5 g', re: /piperacilina|tazobactam/, checks: [['Dose', '4,5 g', /4\s*[,.]\s*5\s*g/], ['Via', 'Endovenosa (IV)', IVRE], ['Frequência', 'De 6 em 6 horas', RE.q6]],
+        modelo: 'Uso Endovenoso\n1. Piperacilina + Tazobactam 4,5 g\n   Administrar 4,5 g por via IV de 6 em 6 horas' },
+      { nome: 'Meropenem 1 g', re: /meropenem/, checks: [['Dose', '1 g', /\b1\s*(g|gr|grama|gramas)\b/], ['Via', 'Endovenosa (IV)', IVRE], ['Frequência', 'De 8 em 8 horas', RE.q8]],
+        modelo: 'Uso Endovenoso\n1. Meropenem 1 g\n   Administrar 1 g por via IV de 8 em 8 horas' },
+      { nome: 'Imipenem + cilastatina 500 mg', re: /imipenem|cilastatina/, checks: [['Dose', '500 mg', /\b500\s*mg/], ['Via', 'Endovenosa (IV)', IVRE], ['Frequência', 'De 6 em 6 horas', RE.q6]],
+        modelo: 'Uso Endovenoso\n1. Imipenem + Cilastatina 500 mg\n   Administrar 500 mg por via IV de 6 em 6 horas' }
+    ] }] },
+  { id: 'les', amb: ['Ambulatório', 'Enfermaria'], titulo: 'LES (Lúpus Eritematoso Sistêmico)', fonte: 'Fora do documento que você enviou.',
+    nota: 'Este caso não está no seu documento. O gabarito vem de conhecimento geral sobre LES, com faixas de dose amplas. Confira com a diretriz de LES antes de usar como referência. Com proteinúria de 1,5 g/24 h e provável nefrite, a biópsia renal e o imunossupressor adicional são definidos com a nefrologia, e isso não é conferido aqui.',
+    historia: 'Mulher, 24 anos, 60 kg, apresenta rash malar persistente após exposição solar, poliartralgia e fadiga extrema. Exames mostram FAN 1:640, padrão nuclear homogêneo, anti-DNA nativo positivo, plaquetopenia (80.000) e proteinúria de 1,5 g/24 h.',
+    sinais: 'PA 130/85 mmHg. Rash facial típico. Edema leve em membros inferiores.',
+    desafio: 'Doença em atividade, com envolvimento cutâneo, articular e provável nefrite. Prescreva as medicações iniciais de base (antimalárico e imunossupressão/corticoterapia) e cuidados gerais.',
+    dica: 'Pense em hidroxicloroquina, prednisona em 0,5 a 1 mg/kg/dia (a paciente tem 60 kg) e, como cuidados gerais, proteção solar e proteção óssea.',
+    raciocinio: 'Hidroxicloroquina como base para todos os pacientes, prednisona para a doença ativa, fotoproteção pelo rash e cálcio com vitamina D pelo uso de corticoide.',
+    itens: [
+      { label: 'Antimalárico', variantes: [{ nome: 'Hidroxicloroquina', re: /hidroxicloroquina/, checks: [['Concentração', '200 mg ou 400 mg', /\b(200|400)\s*mg/], ['Via', 'Via oral', RE.oral], ['Frequência', 'Uso diário (1 vez ao dia ou de 12 em 12 horas)', OR(RE.d1, RE.q12)]],
+        modelo: 'Uso Oral\n1. Hidroxicloroquina 400 mg ------------------ 1 caixa\n   Tomar 1 comprimido por via oral, 1 vez ao dia' }] },
+      { label: 'Corticoide', variantes: [{ nome: 'Prednisona', re: /prednisona|prednisolona/, checks: [['Dose diária', '30 a 60 mg (0,5 a 1 mg/kg)', /\b(30|40|45|50|60)\s*mg/], ['Via', 'Via oral', RE.oral], ['Frequência', '1 vez ao dia, pela manhã', OR(RE.d1, /manha/)]],
+        modelo: 'Uso Oral\n2. Prednisona 20 mg ------------------ 1 caixa\n   Tomar 2 comprimidos (40 mg) por via oral, 1 vez ao dia, pela manhã' }] },
+      { label: 'Cuidado geral: fotoproteção', anywhere: true, variantes: [{ nome: 'Protetor solar (FPS 30 ou mais)', re: /protetor solar|fotoprotec|\bfps\b/, checks: [],
+        modelo: 'Uso Tópico\n3. Protetor solar FPS 30 ou mais ------------------ 1 frasco\n   Aplicar nas áreas expostas ao sol, reaplicando ao longo do dia' }] },
+      { label: 'Cuidado geral: proteção óssea', anywhere: true, variantes: [{ nome: 'Cálcio e vitamina D', re: /calcio|vitamina d|colecalciferol/, checks: [],
+        modelo: 'Uso Oral\n4. Carbonato de cálcio + colecalciferol ------------------ 1 caixa\n   Tomar 1 comprimido por via oral, 1 vez ao dia' }] }
+    ] }
+];
+
+function matCaso(c) { return c.gen ? Object.assign({}, c, c.gen()) : c; }
+
+function splitBlocks(t) {
+  return String(t || '').split(/\n\s*\n|\n(?=\s*\d+\s*[\.\)]\s)/).map(norm).filter(Boolean);
+}
+
+function gradeCaso(c, text) {
+  const blocks = splitBlocks(text), all = norm(text);
+  const items = c.itens.map(it => {
+    let v = null, blk = '';
+    if (it.anywhere) { v = it.variantes.find(x => x.re.test(all)) || null; blk = all; }
+    else for (const b of blocks) { const h = it.variantes.find(x => x.re.test(b)); if (h) { v = h; blk = b; break; } }
+    if (!v) {
+      return { it, rows: [{ g: 'Item ausente', e: it.variantes.map(x => x.nome).join(' ou '), ok: false }], okN: 0, total: 1 + it.variantes[0].checks.length, frac: 0 };
+    }
+    const rows = [{ g: it.anywhere ? 'Cuidado' : 'Medicamento', e: v.nome, ok: true }];
+    v.checks.forEach(([g, e, re]) => rows.push({ g, e, ok: re.test(blk) }));
+    const okN = rows.filter(r => r.ok).length;
+    return { it, rows, okN, total: rows.length, frac: okN / rows.length };
+  });
+  const frac = items.reduce((a, x) => a + x.frac, 0) / items.length;
+  return { items, frac, perfect: items.every(x => x.frac === 1), evitar: c.evitar && c.evitar.re.test(all) ? c.evitar.msg : '' };
+}
+</script>
+
+<script id="ui">
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let best = 0;
+try { best = +localStorage.getItem('rx-best') || 0; } catch (e) {}
+const saveBest = v => { try { localStorage.setItem('rx-best', String(v)); } catch (e) {} };
+
+function padHTML(p, v, locked) {
+  v = v || { uso: '', med: '', qtd: '', pos: '' };
+  const d = locked ? ' disabled' : '';
+  return `<form class="pad" id="${p}-form" autocomplete="off">
+    <div class="pad-head"><span class="rx-big" aria-hidden="true">Rx</span><span class="pad-note">Receita de treino. Não vale como documento.</span></div>
+    <fieldset><legend>Tipo de uso</legend>
+      <div class="seg">
+        <label><input type="radio" name="${p}-uso" value="oral"${v.uso === 'oral' ? ' checked' : ''}${d}><span>Uso Oral</span></label>
+        <label><input type="radio" name="${p}-uso" value="im"${v.uso === 'im' ? ' checked' : ''}${d}><span>Uso Intramuscular</span></label>
+      </div>
+    </fieldset>
+    <div class="row">
+      <div class="f"><label for="${p}-med">1. Medicamento e concentração</label><input id="${p}-med" type="text" value="${esc(v.med)}" placeholder="nome e mg"${d}></div>
+      <div class="f"><label for="${p}-qtd">Quantidade</label><input id="${p}-qtd" type="text" value="${esc(v.qtd)}" placeholder="ex.: 1 caixa"${d}></div>
+    </div>
+    <div class="f"><label for="${p}-pos">Posologia</label><textarea id="${p}-pos" rows="3" placeholder="Tomar ..."${d}>${esc(v.pos)}</textarea></div>
+  </form>`;
+}
+function getVals(p) {
+  const r = $('#' + p + '-form input[type=radio]:checked');
+  return { uso: r ? r.value : '', med: $('#' + p + '-med').value, qtd: $('#' + p + '-qtd').value, pos: $('#' + p + '-pos').value };
+}
+function checksHTML(g) {
+  return `<ul class="checks">${g.rows.map(r => `<li class="${r.ok ? 'ok' : 'bad'}"><span class="mk" aria-hidden="true">${r.ok ? '✓' : '✗'}</span><span class="vh">${r.ok ? 'Correto: ' : 'Revisar: '}</span><span><b>${esc(r.g)}:</b> ${esc(r.e)}</span></li>`).join('')}</ul>`;
+}
+function modelHTML(c) {
+  return `<div class="rx-model"><div class="usol">${USO[c.uso]}</div><div class="l"><span class="m">1. ${esc(c.med)}</span><i class="leader" aria-hidden="true"></i><span class="q">${esc(c.qtd)}</span></div><p class="p">${esc(c.pos)}</p></div>${c.nota ? `<p class="nota">${esc(c.nota)}</p>` : ''}`;
+}
+function answerHTML(v) {
+  return `<div class="rx-model"><div class="usol">${v.uso ? USO[v.uso] : '(tipo de uso não marcado)'}</div><div class="l"><span class="m">1. ${esc(v.med || '(vazio)')}</span><i class="leader" aria-hidden="true"></i><span class="q">${esc(v.qtd || '(vazio)')}</span></div><p class="p">${esc(v.pos || '(vazio)')}</p></div>`;
+}
+function chipsHTML(items, cur, attr) {
+  return items.map(([k, t]) => `<button type="button" class="chip" ${attr}="${k}" aria-pressed="${String(k) === String(cur)}">${esc(t)}</button>`).join('');
+}
+
+/* ---------- Aprender ---------- */
+const L = { tema: 'todos', i: 0, c: null };
+const learnList = () => L.tema === 'todos' ? CASES : CASES.filter(c => c.tema === L.tema);
+function learnGo(i) {
+  const l = learnList();
+  L.i = (i + l.length) % l.length;
+  L.c = mat(l[L.i]);
+  renderLearn();
+}
+function renderLearn() {
+  const l = learnList(), c = L.c;
+  $('#learnMain').innerHTML = `
+    <div class="chips" role="group" aria-label="Tema">${chipsHTML([['todos', 'Todos'], ...Object.entries(TEMAS)], L.tema, 'data-tema')}</div>
+    <div class="case-nav"><span class="count">Caso ${L.i + 1} de ${l.length}</span>
+      <div class="actions" style="margin:0"><button class="btn" type="button" data-act="prev">Anterior</button><button class="btn" type="button" data-act="next">Próximo</button></div></div>
+    <div class="scenario"><div class="eyebrow">${esc(TEMAS[c.tema])} · ${esc(c.nome)}</div><p>${esc(c.learn)}</p></div>
+    ${padHTML('l')}
+    <div class="actions">
+      <button class="btn" type="button" data-act="hint">Dica</button>
+      <button class="btn primary" type="button" data-act="check">Conferir</button>
+      <button class="btn" type="button" data-act="model">Ver modelo</button>
+      <button class="btn" type="button" data-act="clear">Limpar</button>
+    </div>
+    <div id="l-hint"></div><div id="l-fb" aria-live="polite"></div><div id="l-model"></div>`;
+}
+$('#learnMain').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.tema) { L.tema = b.dataset.tema; learnGo(0); return; }
+  const a = b.dataset.act, c = L.c;
+  if (a === 'prev') learnGo(L.i - 1);
+  else if (a === 'next') learnGo(L.i + 1);
+  else if (a === 'hint') $('#l-hint').innerHTML = `<div class="hint"><b>Dica:</b> ${esc(c.dica)}</div>`;
+  else if (a === 'check') {
+    const g = grade(c, getVals('l'));
+    $('#l-fb').innerHTML = `<div class="fb"><h3 class="${g.perfect ? 'perfect' : ''}">${g.perfect ? 'Receita completa. ' : ''}${g.okN} de ${g.total} itens corretos</h3>${checksHTML(g)}</div>`;
+  } else if (a === 'model') {
+    $('#l-model').innerHTML = `<div class="cap eyebrow">Modelo · ${esc(c.fonte)}</div>${modelHTML(c)}`;
+  } else if (a === 'clear') {
+    $('#l-form').reset();
+    ['#l-fb', '#l-hint', '#l-model'].forEach(s => { $(s).innerHTML = ''; });
+  }
+});
+
+/* ---------- Desafio ---------- */
+const D = { phase: 'start', tema: 'todos', n: '10', queue: [], i: 0, results: [], t0: 0, streak: 0, answered: false };
+const poolFor = t => t === 'todos' ? CASES : CASES.filter(c => c.tema === t);
+const fmtTime = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const ptsClass = f => f === 1 ? 'ok' : f >= 0.6 ? 'mid' : 'bad';
+
+function renderDesafio() {
+  const root = $('#desafio');
+  if (D.phase === 'start') {
+    const total = poolFor(D.tema).length;
+    const n = D.n === 'all' ? total : Math.min(+D.n, total);
+    root.innerHTML = `<h2>Desafio</h2>
+      <p class="lead">Sem dica e sem modelo até você responder. Cada receita vale até 100 pontos, na proporção dos itens corretos.</p>
+      <div class="opt"><div class="eyebrow">Tema</div><div class="chips" role="group" aria-label="Tema">${chipsHTML([['todos', 'Todos'], ...Object.entries(TEMAS)], D.tema, 'data-dtema')}</div></div>
+      <div class="opt"><div class="eyebrow">Número de receitas</div><div class="chips" role="group" aria-label="Número de receitas">${chipsHTML([['5', '5'], ['10', '10'], ['all', 'Todas']], D.n, 'data-dn')}</div></div>
+      <p class="muted">Esta rodada terá ${n} ${n === 1 ? 'receita' : 'receitas'}.</p>
+      <div class="actions"><button class="btn primary" type="button" data-act="start">Começar</button></div>
+      <p class="muted" style="margin-top:18px">Melhor pontuação neste aparelho: ${best ? best + ' de 100' : 'sem registro ainda'}.</p>`;
+    return;
+  }
+  if (D.phase === 'play') {
+    const c = D.queue[D.i], total = D.queue.length, res = D.results[D.i];
+    const pts = Math.round(D.results.reduce((a, r) => a + r.g.frac * 100, 0));
+    const pct = Math.round((D.i + (D.answered ? 1 : 0)) / total * 100);
+    root.innerHTML = `<h2>Receita ${D.i + 1} de ${total}</h2>
+      <div class="stats"><span>Pontos <b>${pts}</b></span><span>Sequência de acertos <b>${D.streak}</b></span></div>
+      <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Progresso"><i style="width:${pct}%"></i></div>
+      <div class="learn-grid" style="margin-top:0"><div class="learn-main">
+        <div class="scenario"><div class="eyebrow">${esc(TEMAS[c.tema])}</div><p>${esc(c.hard)}</p></div>
+        ${padHTML('c', res ? res.v : null, D.answered)}
+        ${D.answered ? '' : '<div class="actions"><button class="btn primary" type="button" data-act="answer">Responder</button><button class="btn" type="button" data-act="quit">Encerrar</button></div>'}
+      </div><div class="learn-main">${D.answered ? `
+        <div class="fb" style="margin-top:0"><h3 class="${res.g.perfect ? 'perfect' : ''}">${res.g.perfect ? 'Receita completa. ' : ''}${Math.round(res.g.frac * 100)} pontos (${res.g.okN} de ${res.g.total} itens)</h3>${checksHTML(res.g)}</div>
+        <div class="cap eyebrow">Modelo · ${esc(c.fonte)}</div>${modelHTML(c)}
+        <div class="actions"><button class="btn primary" type="button" data-act="next">${D.i + 1 < total ? 'Próxima receita' : 'Ver resultado'}</button></div>` : ''}</div></div>`;
+    return;
+  }
+  const total = D.queue.length;
+  const score = Math.round(D.results.reduce((a, r) => a + r.g.frac * 100, 0) / total);
+  const perfect = D.results.filter(r => r.g.perfect).length;
+  const msg = score >= 90 ? 'Domínio alto. As receitas saíram quase sem erro.' : score >= 70 ? 'Quase lá. Reveja os itens marcados abaixo.' : 'Vale voltar à ficha de estudo e treinar no modo Aprender.';
+  root.innerHTML = `<h2>Resultado</h2>
+    <div class="res-head"><div class="big">${score}</div><div><p><b>de 100 pontos</b></p><p class="muted">${perfect} de ${total} receitas completas · ${fmtTime(D.t1 - D.t0)}</p><p class="muted">Melhor pontuação: ${best} de 100</p></div></div>
+    <p class="lead">${msg}</p>
+    <div class="actions"><button class="btn primary" type="button" data-act="restart">Nova rodada</button><button class="btn" type="button" data-act="learn">Ir para Aprender</button></div>
+    <div class="rev">${D.results.map(r => `<details><summary><span class="pts ${ptsClass(r.g.frac)}">${Math.round(r.g.frac * 100)} pts</span><span>${esc(r.c.nome)}</span></summary><div class="in">
+      <div class="cap eyebrow">Sua receita</div>${answerHTML(r.v)}
+      ${checksHTML(r.g)}
+      <div class="cap eyebrow">Modelo</div>${modelHTML(r.c)}</div></details>`).join('')}</div>`;
+}
+$('#desafio').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.dtema) { D.tema = b.dataset.dtema; renderDesafio(); return; }
+  if (b.dataset.dn) { D.n = b.dataset.dn; renderDesafio(); return; }
+  const a = b.dataset.act;
+  if (a === 'start' || a === 'restart') {
+    if (a === 'restart') { D.phase = 'start'; renderDesafio(); return; }
+    const pool = shuffle(poolFor(D.tema));
+    const n = D.n === 'all' ? pool.length : Math.min(+D.n, pool.length);
+    D.queue = pool.slice(0, n).map(mat);
+    D.i = 0; D.results = []; D.streak = 0; D.answered = false; D.t0 = Date.now(); D.phase = 'play';
+    renderDesafio();
+    const first = $('#c-med'); if (first) first.focus();
+  } else if (a === 'answer') {
+    const c = D.queue[D.i], v = getVals('c'), g = grade(c, v);
+    D.results[D.i] = { c, v, g };
+    D.streak = g.perfect ? D.streak + 1 : 0;
+    D.answered = true;
+    renderDesafio();
+    const nx = $('#desafio [data-act=next]'); if (nx) nx.focus();
+  } else if (a === 'next') {
+    if (D.i + 1 < D.queue.length) {
+      D.i++; D.answered = false; renderDesafio();
+      const first = $('#c-med'); if (first) first.focus();
+    } else {
+      D.t1 = Date.now(); D.phase = 'end';
+      const score = Math.round(D.results.reduce((s, r) => s + r.g.frac * 100, 0) / D.queue.length);
+      if (score > best) { best = score; saveBest(score); }
+      renderDesafio();
+      window.scrollTo(0, 0);
+    }
+  } else if (a === 'quit') {
+    D.phase = 'start'; renderDesafio();
+  } else if (a === 'learn') {
+    location.hash = 'aprender';
+  }
+});
+document.addEventListener('submit', e => e.preventDefault());
+
+/* ---------- Casos clínicos ---------- */
+const K = { f: 'todos', i: 0, c: null };
+const casosList = () => K.f === 'todos' ? CASOS : CASOS.filter(c => c.amb.includes(K.f));
+function casoGo(i) {
+  const l = casosList();
+  K.i = (i + l.length) % l.length;
+  K.c = matCaso(l[K.i]);
+  renderCaso();
+}
+function renderCaso() {
+  const l = casosList(), c = K.c;
+  $('#casosMain').innerHTML = `
+    <div class="chips" role="group" aria-label="Cenário">${chipsHTML([['todos', 'Todos'], ['Ambulatório', 'Ambulatório'], ['Enfermaria', 'Enfermaria']], K.f, 'data-kf')}</div>
+    <div class="case-nav"><span class="count">Caso ${K.i + 1} de ${l.length}</span>
+      <div class="actions" style="margin:0"><button class="btn" type="button" data-act="prev">Anterior</button><button class="btn" type="button" data-act="next">Próximo</button></div></div>
+    <article class="caso">
+      <div class="amb">${esc(c.amb.join(' / '))}</div>
+      <h3>${esc(c.titulo)}</h3>
+      <section><h4>História</h4><p>${esc(c.historia)}</p></section>
+      <section><h4>Sinais vitais e exame físico</h4><p>${esc(c.sinais)}</p></section>
+      <section><h4>Desafio</h4><p>${esc(c.desafio)}</p></section>
+    </article>
+    <form class="pad" id="k-form" autocomplete="off">
+      <div class="pad-head"><span class="rx-big" aria-hidden="true">Rx</span><span class="pad-note">Receita de treino. Não vale como documento.</span></div>
+      <div class="f tall"><label for="k-txt">Sua prescrição</label><textarea id="k-txt" rows="10" placeholder="Uso Oral&#10;1. Medicamento e concentração ---- quantidade&#10;   Posologia&#10;&#10;2. ..."></textarea></div>
+      <p class="muted" style="margin-top:8px">Numere os itens (1., 2.) ou separe com linha em branco.</p>
+    </form>
+    <div class="actions">
+      <button class="btn" type="button" data-act="hint">Dica</button>
+      <button class="btn primary" type="button" data-act="check">Conferir</button>
+      <button class="btn" type="button" data-act="gab">Ver gabarito</button>
+      <button class="btn" type="button" data-act="clear">Limpar</button>
+    </div>
+    <div id="k-hint"></div><div id="k-fb" aria-live="polite"></div><div id="k-gab"></div>`;
+}
+function casoFbHTML(r) {
+  const done = r.items.filter(x => x.frac === 1).length;
+  return `<div class="fb"><h3 class="${r.perfect ? 'perfect' : ''}">${r.perfect ? 'Prescrição completa. ' : ''}${Math.round(r.frac * 100)}% do caso · ${done} de ${r.items.length} itens completos</h3>
+    ${r.items.map(x => `<div class="item"><div class="eyebrow">${esc(x.it.label)}</div>${checksHTML(x)}</div>`).join('')}
+    ${r.evitar ? `<div class="hint" style="background:var(--bad-soft);color:var(--bad)"><b>Atenção:</b> ${esc(r.evitar)}</div>` : ''}</div>`;
+}
+function gabHTML(c) {
+  return `<div class="cap eyebrow">Gabarito · ${esc(c.fonte)}</div>` +
+    c.itens.map(it => `<div class="gitem"><div class="eyebrow">${esc(it.label)}${it.variantes.length > 1 ? ' · aceita qualquer uma destas opções' : ''}</div>${it.variantes.map(v => `<div class="rx-model pre">${esc(v.modelo)}</div>`).join('')}</div>`).join('') +
+    (c.raciocinio ? `<p class="nota"><b>Raciocínio:</b> ${esc(c.raciocinio)}</p>` : '') +
+    (c.nota ? `<p class="nota">${esc(c.nota)}</p>` : '');
+}
+$('#casosMain').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.kf) { K.f = b.dataset.kf; casoGo(0); return; }
+  const a = b.dataset.act, c = K.c;
+  if (a === 'prev') casoGo(K.i - 1);
+  else if (a === 'next') casoGo(K.i + 1);
+  else if (a === 'hint') $('#k-hint').innerHTML = `<div class="hint"><b>Dica:</b> ${esc(c.dica)}</div>`;
+  else if (a === 'check') {
+    const txt = $('#k-txt').value;
+    $('#k-fb').innerHTML = txt.trim() ? casoFbHTML(gradeCaso(c, txt)) : '<div class="hint">Escreva a prescrição antes de conferir.</div>';
+  } else if (a === 'gab') $('#k-gab').innerHTML = gabHTML(c);
+  else if (a === 'clear') {
+    $('#k-txt').value = '';
+    ['#k-fb', '#k-hint', '#k-gab'].forEach(s => { $(s).innerHTML = ''; });
+  }
+});
+
+/* ---------- Abas ---------- */
+function showTab(name) {
+  const t = ['desafio', 'casos'].includes(name) ? name : 'aprender';
+  ['aprender', 'casos', 'desafio'].forEach(k => {
+    $('#view-' + k).hidden = k !== t;
+    $('#tab-' + k).setAttribute('aria-selected', String(k === t));
+  });
+  if (t === 'desafio' && !$('#desafio').innerHTML.trim()) renderDesafio();
+  window.scrollTo(0, 0);
+}
+document.querySelector('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tab]');
+  if (b) location.hash = b.dataset.tab;
+});
+window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+learnGo(0);
+casoGo(0);
+showTab(location.hash.slice(1));
+</script>
+
+</body></html>
